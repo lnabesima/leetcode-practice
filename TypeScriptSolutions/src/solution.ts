@@ -1,4 +1,6 @@
-function groupAnagrams(strs: string[]) {
+// time complexity: O(m ⋅ n) (m is the length of strs and n is the length of str)
+// space complexity: O(m) (m is the length of strs, that gets stored in `solution` if no anagram is ever found)
+export function groupAnagrams(strs: string[]) {
   const solution: Map<string, string[]> = new Map();
   const LETTER_CODE_A: number = 97;
 
@@ -22,5 +24,3 @@ function groupAnagrams(strs: string[]) {
 
   return Array.from(solution.values())
 };
-
-console.log(groupAnagrams(["act", "pots", "tops", "cat", "stop", "hat"]))

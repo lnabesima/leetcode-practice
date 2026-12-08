@@ -4,25 +4,37 @@ namespace Leetcode.Solutions;
 
 public class Program
 {
-    public static int[] TwoSum(int[] nums, int target)
+    public static IList<IList<string>> GroupAnagrams(string[] strs)
     {
-        Dictionary<int, int> seenNumbersMap = new(nums.Length);
+        // time complexity: O(m * n)
+        // space complexity: O(m)
+        Dictionary<string, IList<string>> solution = [];
+        const int LETTER_CODE_A = 97;
 
-        for (int i = 0; i < nums.Length; i++)
+        foreach (string str in strs)
         {
-            int complement = target - nums[i];
-
-            if (seenNumbersMap.TryGetValue(complement, out int complementIndex))
+            int[] letterCounter = new int[26];
+            foreach(char letter in str)
             {
-                return [complementIndex, i];
+                var letterCode = letter - LETTER_CODE_A;
+                letterCounter[letterCode]++;
+            };
+            string letterCounterString = string.Join(",", letterCounter);
+
+            bool stringExistsInDictionary = solution.TryGetValue(letterCounterString, out IList<string>? currentValue);
+            if (!stringExistsInDictionary)
+            {
+                solution.TryAdd(letterCounterString, [str]);
+                continue;
             }
+            currentValue?.Add(str);
+        };
 
-            seenNumbersMap.TryAdd(nums[i], i);
-        }
-
-        throw new ArgumentException("No two sum solution found.");
+        return [.. solution.Values];
     }
 
     [ExcludeFromCodeCoverage]
-    static void Main() { }
+    static void Main() {
+        GroupAnagrams(["act", "pots", "tops", "cat", "stop", "hat"]);
+    }
 }

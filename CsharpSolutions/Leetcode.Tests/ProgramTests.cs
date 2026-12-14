@@ -4,70 +4,62 @@ namespace Leetcode.Tests;
 
 public class ProgramTests
 {
+    private static IList<IList<string>> Normalize(IList<IList<string>> groups) =>
+        [.. groups
+        .Select(group => (IList<string>)[.. group.Order(StringComparer.Ordinal)])
+        .OrderBy(group => string.Join(",", group), StringComparer.Ordinal)];
+
     public class FunctionalCorrectness
     {
-        public static TheoryData<string, int[], int, int[]> TwoSumFunctionalCorrectnessTests()
+        public static TheoryData<string, string[], IList<IList<string>>> GroupAnagramsFunctionalCorrectnessTests()
         {
-            return new TheoryData<string, int[], int, int[]>
+            return new TheoryData<string, string[], IList<IList<string>>>
             {
-                { "basic positive numbers", [ 1, 2, 3, 4 ], 7, [2, 3]},
-                {"negative numbers", [-1, -2, -3, -4], -3, [0, 1]},
-                {"mixed positive and negatives", [-1, 0, 1, 2], -1,  [0, 1] },
-                {"zeros", [0, 0, 0, 0], 0, [0, 1]},
-                {"repeated numbers (valid pair)", [1, 2, 2, 4], 4,  [ 1, 2 ]},
-                {"unsorted array", [2, 5, 1, 3] , 6, [1, 2] },
-                {"large integers",  [ 999999998, 2, 1 ], 1000000000,  [ 0, 1 ]},
-        };
-        }
-
-        [Theory]
-        [MemberData(nameof(TwoSumFunctionalCorrectnessTests))]
-        public void Solves_For_Valid_Inputs(string _, int[] arr, int target, int[] expectedResult)
-        {
-            int[] actualResult = Program.TwoSum(arr, target);
-            Assert.Equal(expectedResult, actualResult);
-        }
-    }
-
-    public class ErrorHandling
-    {
-        public static TheoryData<string, int[], int> TwoSumErrorHandlingTests()
-        {
-            return new TheoryData<string, int[], int>
-            {
-                { "empty array", [], 10 },
-                { "single element", [1], 10 },
-                { "no solution found", [1, 2, 5], 10 },
-                { "repeated numbers (no solution)", [1, 2, 2, 4,], 100 }
+                { "correct anagrams", ["act", "pots", "tops", "cat", "stop", "hat"], [["hat"], ["act", "cat"], ["stop", "pots", "tops"]] },
+                { "the correct anagrams even with repeated items", ["eat", "eat", "tea"], [["eat", "eat", "tea"]] },
+                { "one empty anagram group", [""], [[""]] },
+                { "one group with multiple empty spaces", ["", ""], [["", ""]] },
+                { "one group with a single letter", ["a"], [["a"]] },
+                { "n groups with one element each", ["bat", "coke", "petal", "status"], [["bat"], ["coke"], ["petal"], ["status"]] },
+                { "the correct anagrams with elements with the same letters but different frequencies", ["ab", "aabb", "aaab", "abbb", "aabbb"], [["ab"], ["aabb"], ["aaab"], ["abbb"], ["aabbb"]] },
+                { "the correct anagrams with elements with more than 10 repeated letters", ["aaaaaaaaaaab", "abbbbbbbbbbb"], [["aaaaaaaaaaab"], ["abbbbbbbbbbb"]] },
             };
         }
 
         [Theory]
-        [MemberData(nameof(TwoSumErrorHandlingTests))]
-        public void Throws_Error_on_Invalid_Inputs(string _, int[] nums, int target)
+        [MemberData(nameof(GroupAnagramsFunctionalCorrectnessTests))]
+        public void Solves_For_Valid_Inputs(string _, string[] initialArray, IList<IList<string>> expectedResult)
         {
-            var ex = Assert.Throws<ArgumentException>(() => Program.TwoSum(nums, target));
-            Assert.Equal("No two sum solution found.", ex.Message);
+            IList<IList<string>> actualResult = Program.GroupAnagrams(initialArray);
+            Assert.Equal(Normalize(expectedResult), Normalize(actualResult));
         }
-
     }
+
 
     public class Performance
     {
         [Fact]
-        public void TwoSum_PerformsEfficiently_WithLargeDataset()
+        public void GroupAnagrams_PerformsEfficiently_WithLargeDataset()
         {
             // Arrange
-            int size = 1_000_000;
-            int[] nums = Enumerable.Range(0, size).ToArray();
-            int target = nums[size - 2] + nums[size - 1];
-            int[] expectedResult = [size - 2, size - 1];
+            int size = 10_000;
+            string ab1 = new string('a', 50) + new string('b', 50);
+            string ab2 = new string('b', 50) + new string('a', 50);
+            string cd1 = new string('c', 50) + new string('d', 50);
+            string cd2 = new string('d', 50) + new string('c', 50);
+
+            string[] strs = [.. Enumerable.Range(0, size).Select(i => {
+               if(i % 2 == 0) return i %4 == 0 ? ab1 : ab2;
+               return i % 4 == 1 ? cd1 : cd2;
+           })];
 
             // Act
-            int[] actualResult = Program.TwoSum(nums, target);
-            
+            IList<IList<string>> actualResult = Program.GroupAnagrams(strs);
+
+
             // Assert
-            Assert.Equal(expectedResult, actualResult);
+            Assert.Equal(2, actualResult.Count);
+            Assert.All(actualResult, group => Assert.Equal(size / 2, group.Count));
         }
     }
 }

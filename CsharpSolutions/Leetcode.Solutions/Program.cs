@@ -7,7 +7,7 @@ public class Program
     public static IList<IList<string>> GroupAnagrams(string[] strs)
     {
         // time complexity: O(m * n)
-        // space complexity: O(m)
+        // space complexity: O(m * n)
         Dictionary<string, IList<string>> solution = [];
         const int LETTER_CODE_A = 97;
 
